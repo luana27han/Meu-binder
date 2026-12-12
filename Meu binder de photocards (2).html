@@ -1,0 +1,1449 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meu binder de photocards</title>
+<meta name="claude:search" content="Organizador de coleção de photocards e álbuns de K-pop, com aparência de binder. Permite cadastrar foto, membro, onde comprou, preços, taxas e fretes, dividir o frete nacional e marcar prioridades. Separado por ENHYPEN, BTS, TXT e Stray Kids.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Variáveis de tema e cores base */
+:root{
+  color-scheme:light;
+  --bg:#f8f5fc;
+  --bg-soft:#f1ecf8;
+  --card:#ffffff;
+  --ink:#211c2b;
+  --soft:#6b647a;
+  --line:#e6dff0;
+  --ac:#7446cf;
+  --ac-ink:#ffffff;
+  --binder-page:#fdfcff;
+  --binder-ring:#d8d0e5;
+  --shadow:0 8px 24px -10px rgba(42,24,78,.16);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    color-scheme:dark;
+    --bg:#131118;
+    --bg-soft:#1b1823;
+    --card:#211d2b;
+    --ink:#f4f2f9;
+    --soft:#a8a1b8;
+    --line:#322c40;
+    --binder-page:#191621;
+    --binder-ring:#3c354d;
+    --shadow:0 10px 28px -10px rgba(0,0,0,.55);
+  }
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#131118;
+  --bg-soft:#1b1823;
+  --card:#211d2b;
+  --ink:#f4f2f9;
+  --soft:#a8a1b8;
+  --line:#322c40;
+  --binder-page:#191621;
+  --binder-ring:#3c354d;
+  --shadow:0 10px 28px -10px rgba(0,0,0,.55);
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 15px/1.4 'Nunito',system-ui,sans-serif;transition:background .2s,color .2s}
+main{max-width:860px;margin:auto;padding:16px 16px calc(104px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,p{margin:0}
+
+/* Controles padrão */
+button,input,select,textarea{
+  font:inherit;
+  color:var(--ink);
+  background:var(--card);
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  padding:10px 13px;
+  transition:transform .12s,border-color .15s,background .15s,box-shadow .15s;
+}
+input,select,textarea{width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}
+button{cursor:pointer;font-weight:700}
+button:active{transform:scale(.97)}
+button.main{background:var(--ac);color:var(--ac-ink);border-color:var(--ac);box-shadow:0 6px 16px -6px var(--ac)}
+button.ghost{background:var(--bg-soft);border-color:transparent}
+button.sm{padding:6px 11px;font-size:12.5px;border-radius:11px}
+
+/* Cabeçalho */
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:6px 2px 16px}
+.hero-deco{font-size:19px;letter-spacing:4px;margin-bottom:2px}
+header h1{font-size:30px;font-weight:900;line-height:1.1;letter-spacing:-.02em}
+header p{margin-top:3px;color:var(--soft);font-size:14px}
+.top-actions{display:flex;gap:8px;align-items:center}
+.icon-btn{width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:13px;font-size:18px}
+
+/* Banner de status / armazenamento */
+#msg{
+  display:none;
+  margin-bottom:14px;
+  padding:10px 14px;
+  border-radius:14px;
+  background:color-mix(in srgb,var(--ac) 12%,var(--card));
+  border:1px solid color-mix(in srgb,var(--ac) 28%,transparent);
+  color:var(--ink);
+  font-size:13.5px;
+}
+#msg.show{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+/* Cartões de grupos */
+#tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+@media(min-width:640px){#tabs{grid-template-columns:repeat(4,1fr)}}
+.grupo{
+  position:relative;
+  overflow:hidden;
+  border:0;
+  border-radius:20px;
+  padding:14px 15px;
+  text-align:left;
+  color:#fff;
+  background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 68%,#181024));
+  opacity:.58;
+}
+.grupo.on{opacity:1;box-shadow:0 10px 22px -8px var(--c);transform:translateY(-1px)}
+.grupo b{display:block;font-size:17px;font-weight:900;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+.grupo span{display:block;font-size:12px;opacity:.92;margin-top:2px;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.seg{border-radius:99px;padding:10px 16px}
+.seg.on{background:var(--ac);border-color:var(--ac);color:#fff}
+
+/* Barra de ferramentas, busca e filtros */
+.toolbar{
+  background:var(--card);
+  border:1.5px solid var(--line);
+  border-radius:20px;
+  padding:12px;
+  margin-bottom:16px;
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.tool-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search-wrap{position:relative;flex:1;min-width:190px}
+.search-wrap input{padding-left:36px;background:var(--bg-soft);border-color:transparent}
+.search-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-style:normal;opacity:.65;pointer-events:none}
+.filters-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filters-row select{width:auto;flex:1;min-width:130px;padding:8px 11px;font-size:13.5px;background:var(--bg-soft);border-color:transparent}
+.view-toggle{display:inline-flex;background:var(--bg-soft);padding:3px;border-radius:13px;gap:2px}
+.view-toggle button{border:0;background:transparent;padding:6px 10px;font-size:12.5px;border-radius:10px;color:var(--soft)}
+.view-toggle button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.summary-strip{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  padding-top:8px;
+  border-top:1px dashed var(--line);
+  font-size:13px;
+  color:var(--soft);
+}
+.summary-strip strong{color:var(--ink);font-weight:900}
+
+/* Modo Grade e Modo Página de Binder */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:13px}
+
+.binder-shell{
+  position:relative;
+  background:var(--binder-page);
+  border:2px solid var(--line);
+  border-radius:26px;
+  padding:18px 18px 18px 34px;
+  box-shadow:var(--shadow),inset 0 0 0 4px color-mix(in srgb,var(--ac) 6%,transparent);
+}
+/* Argolas laterais simulando fichário real */
+.binder-rings{
+  position:absolute;
+  left:10px;
+  top:24px;
+  bottom:24px;
+  width:14px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-around;
+  pointer-events:none;
+}
+.binder-rings span{
+  width:13px;
+  height:13px;
+  border-radius:50%;
+  background:var(--bg);
+  border:2.5px solid var(--binder-ring);
+  box-shadow:inset 0 2px 3px rgba(0,0,0,.22);
+}
+.binder-grid-4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.binder-grid-9{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+@media(min-width:560px){
+  .binder-grid-9{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.binder-nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:14px;
+  padding-top:12px;
+  border-top:1px dashed var(--line);
+  font-size:13.5px;
+  color:var(--soft);
+}
+
+/* Cartão / Bolsinho do Photocard */
+.pc{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  background:var(--card);
+  border:1.5px solid var(--line);
+  border-radius:20px;
+  padding:9px;
+  box-shadow:var(--shadow);
+  transition:transform .16s,border-color .16s,box-shadow .16s;
+}
+.pc:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--ac) 45%,var(--line))}
+.pc-main{cursor:pointer;display:flex;flex-direction:column;flex:1}
+
+/* Sleeve 55x85mm com reflexo holográfico sutil */
+.ph{
+  position:relative;
+  aspect-ratio:55/85;
+  border-radius:14px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 14%,var(--bg-soft)),color-mix(in srgb,var(--ac) 5%,var(--card)));
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  color:var(--soft);
+  border:1px solid color-mix(in srgb,var(--ac) 18%,transparent);
+}
+.ph::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(125deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,.12) 65%,rgba(255,255,255,0) 100%);
+  pointer-events:none;
+}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ph,.pc,.pocket-empty{min-width:0;width:100%}
+.ph{flex:none}
+.av{position:relative}
+.av img{position:absolute;inset:0}
+.grid,.binder-grid-4,.binder-grid-9{grid-auto-rows:1fr}
+.grid .pocket-empty,[class^=binder-grid] .pocket-empty{aspect-ratio:auto;height:100%;min-height:240px}
+.pc-name,.pc-sub,.pc-title b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.badges-wrap .tag{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag.late{background:#dc2626;color:#fff}
+.mais summary{cursor:pointer;font-size:13.5px;color:var(--soft);padding:4px 2px}
+.mais .filters-row,.mais .view-toggle{margin-top:8px}
+.ph-empty{text-align:center;padding:8px;font-size:12px}
+.ph-empty i{display:block;font-style:normal;font-size:24px;margin-bottom:4px;opacity:.75}
+
+/* Badges flutuantes sobre a foto */
+.ph-badges{
+  position:absolute;
+  top:7px;
+  left:7px;
+  right:7px;
+  display:flex;
+  justify-content:space-between;
+  gap:4px;
+  pointer-events:none;
+}
+.pill-mini{
+  font-size:10.5px;
+  font-weight:800;
+  padding:2px 7px;
+  border-radius:99px;
+  background:rgba(20,17,28,.72);
+  color:#fff;
+  backdrop-filter:blur(4px);
+}
+.pill-pri-1{background:#dc2626;color:#fff}
+.pill-pri-2{background:#d97706;color:#fff}
+.pill-pri-3{background:#2563eb;color:#fff}
+
+/* Corpo textual do card */
+.pc-body{padding:8px 3px 2px;display:flex;flex-direction:column;gap:3px;flex:1}
+.pc-title{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+.pc-title b{font-size:15.5px;font-weight:900;color:var(--ink)}
+.pc-group-tag{font-size:10.5px;font-weight:800;color:var(--ac);text-transform:uppercase;letter-spacing:.03em}
+.pc-name{font-size:13px;font-weight:700;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc-sub{font-size:11.5px;color:var(--soft)}
+
+/* Etiquetas semânticas de alto contraste */
+.badges-wrap{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tag{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  border-radius:8px;
+  padding:2px 8px;
+  font-size:11px;
+  font-weight:800;
+  line-height:1.3;
+}
+.tag.due{background:#fef3c7;color:#78350f}
+.tag.ok{background:#dcfce7;color:#14532d}
+.tag.wish{background:#f3e8ff;color:#581c87}
+.tag.home{background:#dbeafe;color:#1e3a8a}
+.tag.transit{background:#f1f5f9;color:#334155}
+:root[data-theme=dark] .tag.due{background:#451a03;color:#fde68a}
+:root[data-theme=dark] .tag.ok{background:#052e16;color:#86efac}
+:root[data-theme=dark] .tag.wish{background:#3b0764;color:#e9d5ff}
+:root[data-theme=dark] .tag.home{background:#172554;color:#bfdbfe}
+:root[data-theme=dark] .tag.transit{background:#1e293b;color:#cbd5e1}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]) .tag.due{background:#451a03;color:#fde68a}
+  :root:not([data-theme=light]) .tag.ok{background:#052e16;color:#86efac}
+  :root:not([data-theme=light]) .tag.wish{background:#3b0764;color:#e9d5ff}
+  :root:not([data-theme=light]) .tag.home{background:#172554;color:#bfdbfe}
+  :root:not([data-theme=light]) .tag.transit{background:#1e293b;color:#cbd5e1}
+}
+
+.pc-foot{
+  margin-top:auto;
+  padding-top:7px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+}
+.pc-foot strong{font-size:15px;font-weight:900;color:var(--ink)}
+.quick-acts{display:flex;gap:4px}
+.qbtn{
+  padding:4px 7px;
+  font-size:11px;
+  border-radius:8px;
+  background:var(--bg-soft);
+  border:1px solid var(--line);
+  color:var(--ink);
+}
+.qbtn:hover{border-color:var(--ac);color:var(--ac)}
+
+/* Bolsinho vazio no modo binder */
+.pocket-empty{
+  aspect-ratio:55/85;
+  border:2px dashed var(--line);
+  border-radius:18px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  color:var(--soft);
+  background:transparent;
+  font-size:12.5px;
+}
+.pocket-empty:hover{border-color:var(--ac);color:var(--ac);background:color-mix(in srgb,var(--ac) 5%,transparent)}
+
+/* Tela vazia acolhedora */
+.empty-state{
+  text-align:center;
+  padding:38px 20px;
+  background:var(--card);
+  border:1.5px dashed var(--line);
+  border-radius:24px;
+}
+.empty-state i{display:block;font-style:normal;font-size:38px;margin-bottom:8px}
+.empty-state h3{font-size:18px;font-weight:800;margin-bottom:4px}
+.empty-state p{color:var(--soft);font-size:14px;margin-bottom:14px;max-width:360px;margin-inline:auto}
+
+/* Painel de Resumo Financeiro e Backup */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media(min-width:600px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
+.stat-card{
+  background:var(--card);
+  border:1.5px solid var(--line);
+  border-radius:18px;
+  padding:13px;
+  box-shadow:var(--shadow);
+}
+.stat-card span{display:block;font-size:12px;color:var(--soft)}
+.stat-card strong{display:block;font-size:20px;font-weight:900;margin-top:3px}
+.panel{
+  background:var(--card);
+  border:1.5px solid var(--line);
+  border-radius:20px;
+  padding:16px;
+  margin-bottom:14px;
+  box-shadow:var(--shadow);
+}
+.panel h3{font-size:16px;font-weight:800;margin-bottom:12px}
+.prog-row{margin-bottom:11px}
+.prog-head{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:4px}
+.prog-bar{height:10px;border-radius:99px;background:var(--bg-soft);overflow:hidden}
+.prog-fill{height:100%;border-radius:99px;transition:width .35s ease}
+
+/* Lista de Fretes */
+.frete-card{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  text-align:left;
+  padding:14px 16px;
+  margin-bottom:10px;
+  border-radius:18px;
+  box-shadow:var(--shadow);
+}
+
+/* Barra de navegação inferior (Dock) */
+#dock{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:20;
+  display:flex;
+  justify-content:center;
+  gap:4px;
+  background:color-mix(in srgb,var(--card) 92%,transparent);
+  backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));
+}
+#dock button{
+  flex:1;
+  max-width:130px;
+  border:0;
+  border-radius:14px;
+  padding:6px 2px;
+  font-size:11.5px;
+  color:var(--soft);
+  background:none;
+}
+#dock button i{display:block;font-style:normal;font-size:20px;margin-bottom:1px}
+#dock button.on{color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent);font-weight:800}
+
+/* Modal (Dialog) */
+dialog{
+  background:var(--bg);
+  color:var(--ink);
+  border:1.5px solid var(--line);
+  border-radius:24px;
+  padding:18px;
+  width:min(490px,95vw);
+  max-height:89vh;
+  overflow-y:auto;
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
+}
+dialog::backdrop{background:rgba(12,10,18,.65);backdrop-filter:blur(3px)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.dlg-head h2{font-size:20px;font-weight:900}
+.form-sec{
+  background:var(--card);
+  border:1.5px solid var(--line);
+  border-radius:18px;
+  padding:12px;
+  margin-bottom:12px;
+}
+.form-sec-title{
+  font-size:12px;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:var(--ac);
+  margin-bottom:9px;
+}
+label{display:block;margin-bottom:9px;font-size:13px;font-weight:700;color:var(--soft)}
+label:last-child{margin-bottom:0}
+label input,label select,label textarea{margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.checks-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.check-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:var(--bg-soft);
+  padding:7px 11px;
+  border-radius:11px;
+  font-size:13px;
+  color:var(--ink);
+  cursor:pointer;
+}
+.check-pill input{width:auto;margin:0}
+.photo-preview{
+  width:88px;
+  aspect-ratio:55/85;
+  border-radius:12px;
+  overflow:hidden;
+  border:1.5px solid var(--line);
+  background:var(--bg-soft);
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+}
+.photo-preview img{width:100%;height:100%;object-fit:cover}
+.dlg-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.dlg-actions button{flex:1}
+#err{color:#dc2626;font-size:13px;margin-top:8px}
+.membros{display:flex;align-items:stretch;gap:10px;overflow-x:auto;padding:4px 2px 12px}
+.mb{flex:0 0 84px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;border:0;background:none;padding:0;font-size:12px}
+.av{flex:none;display:grid;place-items:center;width:66px;height:66px;margin:0 auto 4px;border-radius:50%;overflow:hidden;border:3px solid var(--line);background:color-mix(in srgb,var(--ac) 18%,var(--card));font-size:24px;font-weight:900;color:var(--ac)}
+.av img{width:100%;height:100%;object-fit:cover}
+.mb.on .av{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 30%,transparent)}
+</style>
+</head>
+<body>
+<main>
+  <header id="hero"></header>
+  <div id="msg"></div>
+  <div id="aviso"></div>
+  <div id="tabs"></div>
+  <div id="bar"></div>
+  <div id="view"></div>
+</main>
+<nav id="dock"></nav>
+<dialog id="dlg"></dialog>
+
+<script>
+/* =========================================================
+   CONFIGURAÇÃO DE GRUPOS, BIAS, ETAPAS E TEMAS
+   ========================================================= */
+const G={
+  ENHYPEN:['Jungwon','Jay','Jake','Sunghoon','Sunoo','Ni-ki'],
+  BTS:['Suga','RM','Jin','J-Hope','Jimin','V','Jungkook'],
+  TXT:['Soobin','Yeonjun','Beomgyu','Taehyun','Huening Kai'],
+  'Stray Kids':['Han','Lee Know','Bang Chan','Changbin','Hyunjin','Felix','Seungmin','I.N']
+};
+const BIAS=['Jungwon','Suga','Han','Lee Know','Soobin'];
+const ONDE=[
+  'Ainda não comprei',
+  'Com a GOM/CEG (fora do Brasil)',
+  'A caminho do Brasil',
+  'Na alfândega',
+  'No Brasil, com a GOM/CEG',
+  'A caminho de casa',
+  'Em casa'
+];
+const TEMA={
+  ENHYPEN:['#9c2f55','🌙 🥀 🦇','Meu cantinho ♥ Jungwon 🐱'],
+  BTS:['#7446cf','💜 ✨ 💜','Meu cantinho ♥ Suga 🐱'],
+  TXT:['#2b6fb8','⭐ ☁️ 🌈','Meu cantinho ♥ Soobin 🐰'],
+  'Stray Kids':['#b3242b','🐺 🔥 🎧','Meu cantinho ♥ Han 🐿️ e Lee Know 🐰'],
+  Prioridades:['#b45309','🌟 🎯 🌟','O que vem primeiro na wishlist e compras'],
+  'Falta pagar':['#9a3412','💸 🧾 💸','Parcelas e envios pendentes'],
+  Pagos:['#15803d','✅ 🎀 ✅','Itens 100% quitados'],
+  Fretes:['#475569','📦 ✈️ 🚚','Divisão de envios nacionais'],
+  Resumo:['#6d28d9','📊 ✨ 💾','Visão geral da coleção e backup']
+};
+
+/* =========================================================
+   ESTADO GLOBAL E UTILITÁRIOS
+   ========================================================= */
+let cards=[],fretes=[],tab='ENHYPEN',ultimo='ENHYPEN';
+let mem='',tipoF='',statusF='',busca='',ordem='padrao';
+let viewMode='grid'; // 'grid' | 'binder4' | 'binder9'
+let binderPage=0;
+let db=null,assets=null,offlineMode=false,downloads=null;
+let fotos={},filtrosAbertos=false;
+document.addEventListener('toggle',ev=>{if(ev.target.classList?.contains('mais'))filtrosAbertos=ev.target.open;},true);
+try{fotos=JSON.parse(localStorage.getItem('binder_membros_v1')||'{}')}catch(_){}
+const mid=(g,m)=>(g+'_'+m).replace(/[^a-zA-Z0-9]+/g,'-');
+function faixaMembros(){
+  const btn=m=>{
+    const f=fotos[mid(tab,m)];
+    const n=cards.filter(c=>c.grupo===tab&&c.membro===m&&comprado(c)).length;
+    return `<button type="button" class="mb ${mem===m?'on':''}" data-m="${e(m)}" aria-pressed="${mem===m}"><span class="av">${f?`<img src="${e(imgSrc(f))}" alt="">`:e(m[0])}</span>${BIAS.includes(m)?'♥ ':''}${e(m)} (${n})</button>`;
+  };
+  const sel=G[tab].includes(mem);
+  return `<div class="membros">${G[tab].map(btn).join('')}</div>${sel?`<div class="row" style="margin-bottom:12px"><button type="button" class="sm" id="btnFoto">📷 ${fotos[mid(tab,mem)]?'Trocar':'Colocar'} foto de ${e(mem)}</button> <button type="button" class="sm ghost" data-m="${e(mem)}">Ver o grupo todo</button><input type="file" id="fotoMembro" accept="image/*" hidden></div>`:''}`;
+}
+
+const $=s=>document.querySelector(s);
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=v=>parseFloat(String(v||0).replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'))||0;
+const R=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const opts=(a,s)=>a.map(x=>`<option value="${e(x)}" ${x===s?'selected':''}>${e(x)}</option>`).join('');
+
+/* Cálculos financeiros por item */
+const nac=c=>{
+  const f=fretes.find(f=>f.id===c.frete);
+  if(!f)return 0;
+  const qtd=cards.filter(x=>x.frete===f.id).length;
+  return qtd?f.valor/qtd:0;
+};
+const total=c=>num(c.preco)+num(c.taxa)+num(c.inter)+nac(c);
+const falta=c=>{
+  const f=fretes.find(f=>f.id===c.frete);
+  return (c.pp?0:num(c.preco))+(c.pt?0:num(c.taxa))+(c.pi?0:num(c.inter))+(f?.pago?0:nac(c));
+};
+const comprado=c=>c.onde&&c.onde!==ONDE[0];
+
+/* Renderização segura de imagem (suporta /_blob/ do Claude ou DataURL offline) */
+function imgSrc(foto){
+  if(!foto)return '';
+  if(foto.startsWith('data:')||foto.startsWith('http')||foto.startsWith('/_blob/'))return foto;
+  return '/_blob/'+foto;
+}
+
+/* =========================================================
+   TEMA CLARO / ESCURO MANUAL
+   ========================================================= */
+function applySavedTheme(){
+  const t=localStorage.getItem('binder_theme');
+  if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);
+}
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-theme');
+  const sysDark=window.matchMedia('(prefers-color-scheme:dark)').matches;
+  const next=cur?(cur==='dark'?'light':'dark'):(sysDark?'light':'dark');
+  document.documentElement.setAttribute('data-theme',next);
+  localStorage.setItem('binder_theme',next);
+  render();
+}
+applySavedTheme();
+
+/* =========================================================
+   CAMADA DE PERSISTÊNCIA (CLAUDE DB + FALLBACK OFFLINE)
+   ========================================================= */
+const localStore={
+  load(){
+    try{
+      cards=JSON.parse(localStorage.getItem('binder_cards_v1')||'[]');
+      fretes=JSON.parse(localStorage.getItem('binder_fretes_v1')||'[]');
+    }catch(_){cards=[];fretes=[]}
+  },
+  save(){
+    localStorage.setItem('binder_cards_v1',JSON.stringify(cards));
+    localStorage.setItem('binder_fretes_v1',JSON.stringify(fretes));
+    render();
+  }
+};
+
+async function saveCardDoc(id,data){
+  if(db&&!offlineMode){
+    await db.doc('cards/'+id).set(data);
+  }else{
+    const idx=cards.findIndex(x=>x.id===id);
+    if(idx>=0)cards[idx]={...data,id};
+    else cards.push({...data,id});
+    localStore.save();
+  }
+}
+
+async function updateCardDoc(id,patch){
+  if(db&&!offlineMode){
+    await db.doc('cards/'+id).update(patch);
+  }else{
+    const idx=cards.findIndex(x=>x.id===id);
+    if(idx>=0){cards[idx]={...cards[idx],...patch};localStore.save();}
+  }
+}
+
+async function deleteCardDoc(id){
+  if(db&&!offlineMode){
+    await db.doc('cards/'+id).delete();
+  }else{
+    cards=cards.filter(x=>x.id!==id);
+    localStore.save();
+  }
+}
+
+async function saveFreteDoc(id,data){
+  if(db&&!offlineMode){
+    await db.doc('fretes/'+id).set(data);
+  }else{
+    const idx=fretes.findIndex(x=>x.id===id);
+    if(idx>=0)fretes[idx]={...data,id};
+    else fretes.push({...data,id});
+    localStore.save();
+  }
+}
+
+async function deleteFreteDoc(id){
+  if(db&&!offlineMode){
+    await db.doc('fretes/'+id).delete();
+  }else{
+    fretes=fretes.filter(x=>x.id!==id);
+    cards=cards.map(c=>c.frete===id?{...c,frete:''}:c);
+    localStore.save();
+  }
+}
+
+function showBanner(text){
+  const m=$('#msg');
+  if(!text){m.className='';m.innerHTML='';return;}
+  m.className='show';
+  m.innerHTML=`<span>${text}</span>`;
+}
+
+/* =========================================================
+   FILTRAGEM, ORDENAÇÃO E RENDERIZAÇÃO PRINCIPAL
+   ========================================================= */
+function getFilteredCards(){
+  const pri=tab==='Prioridades';
+  const due=tab==='Falta pagar';
+  const done=tab==='Pagos';
+  const q=busca.trim().toLowerCase();
+
+  let list=cards.filter(c=>{
+    if(pri && !c.pri)return false;
+    if(due && !(comprado(c) && falta(c)>0))return false;
+    if(done && !(comprado(c) && total(c)>0 && falta(c)===0))return false;
+    if(!pri && !due && !done && c.grupo!==tab)return false;
+
+    if(mem && !pri && !due && !done){
+      if(mem==='bias' && !BIAS.includes(c.membro))return false;
+      if(mem!=='bias' && c.membro!==mem)return false;
+    }
+    if(!pri && !due && !done && !statusF && G[tab].includes(mem) && !comprado(c))return false;
+    if(tipoF && (c.tipo||'Photocard')!==tipoF)return false;
+
+    if(statusF==='wish' && comprado(c))return false;
+    if(statusF==='transit' && (!comprado(c) || c.onde==='Em casa'))return false;
+    if(statusF==='home' && c.onde!=='Em casa')return false;
+    if(statusF==='due' && !(comprado(c) && falta(c)>0))return false;
+    if(statusF==='paid' && !(comprado(c) && total(c)>0 && falta(c)===0))return false;
+
+    if(q){
+      const hay=[c.membro,c.nome,c.grupo,c.loja,c.gom,c.onde,c.rastreio,c.obs].join(' ').toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    return true;
+  });
+
+  list.sort((a,b)=>{
+    if(due && ordem==='padrao'){const x=(a.venc||'9').localeCompare(b.venc||'9');if(x)return x;}
+    if(ordem==='pri' || pri){
+      const pa=a.pri||9,pb=b.pri||9;
+      if(pa!==pb)return pa-pb;
+    }
+    if(ordem==='maior')return total(b)-total(a);
+    if(ordem==='menor')return total(a)-total(b);
+    if(ordem==='falta')return falta(b)-falta(a);
+    if(ordem==='membro')return (a.membro||'').localeCompare(b.membro||'');
+    return (BIAS.includes(b.membro)-BIAS.includes(a.membro)) || ((a.pri||9)-(b.pri||9));
+  });
+
+  return list;
+}
+
+function renderCardHTML(c){
+  const isBias=BIAS.includes(c.membro);
+  const tot=total(c);
+  const flt=falta(c);
+  const isComp=comprado(c);
+  const isHome=c.onde==='Em casa';
+  const idxOnde=ONDE.indexOf(c.onde);
+  const canAdvance=idxOnde>=0 && idxOnde<ONDE.length-1;
+  const canPay=isComp && tot>0 && flt>0;
+
+  let statusTag='';
+  if(!isComp)statusTag=`<span class="tag wish">✨ Wishlist</span>`;
+  else if(isHome)statusTag=`<span class="tag home">🏠 Em casa</span>`;
+  else statusTag=`<span class="tag transit">🚚 ${e(c.onde)}</span>`;
+
+  let payTag='';
+  if(isComp && tot>0){
+    payTag=flt>0?`<span class="tag due">Falta ${R(flt)}</span>`:`<span class="tag ok">✓ Pago</span>`;
+    if(flt>0 && c.venc){
+      const late=c.venc<new Date().toLocaleDateString('sv');
+      payTag+=`<span class="tag ${late?'late':'due'}">📅 ${late?'Venceu':'Vence'} ${e(c.venc.split('-').reverse().join('/'))}</span>`;
+    }
+  }
+
+  return `
+  <article class="pc">
+    <div class="pc-main" data-card="${e(c.id)}">
+      <div class="ph">
+        ${c.foto?`<img src="${e(imgSrc(c.foto))}" alt="${e(c.membro)} - ${e(c.nome)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">`:''}
+        <div class="ph-empty" style="${c.foto?'display:none':''}"><i>🎴</i>sem foto</div>
+        <div class="ph-badges">
+          <span class="pill-mini">${c.tipo==='Álbum'?'💿 Álbum':'🃏 PC'}</span>
+          ${c.pri?`<span class="pill-mini pill-pri-${c.pri}">★ ${['','Alta','Média','Baixa'][c.pri]}</span>`:''}
+        </div>
+      </div>
+      <div class="pc-body">
+        <div class="pc-title">
+          <b>${isBias?'♥ ':''}${e(c.membro||'Sem membro')}</b>
+          ${(tab==='Prioridades'||tab==='Falta pagar'||tab==='Pagos')?`<span class="pc-group-tag">${e(c.grupo)}</span>`:''}
+        </div>
+        <div class="pc-name">${e(c.nome||'Item sem nome')}</div>
+        <div class="pc-sub">${e(c.loja==='Shopee'?'Shopee':(c.loja||'')+(c.gom?' · '+c.gom:''))}</div>
+        ${c.rastreio?`<div class="pc-sub">🔎 ${e(c.rastreio)}</div>`:''}
+        <div class="badges-wrap">
+          ${statusTag}
+          ${payTag}
+        </div>
+      </div>
+    </div>
+    <div class="pc-foot">
+      <strong>${R(tot)}</strong>
+      <div class="quick-acts">
+        ${canPay?`<button type="button" class="qbtn" title="Marcar tudo como pago" data-quick-pay="${e(c.id)}">💸 Quitar</button>`:''}
+        ${canAdvance?`<button type="button" class="qbtn" title="Avançar etapa de entrega" data-quick-step="${e(c.id)}">➔ Etapa</button>`:''}
+      </div>
+    </div>
+  </article>`;
+}
+
+function renderResumo(){
+  const comprados=cards.filter(comprado);
+  const wishlist=cards.filter(c=>!comprado(c));
+  const emCasa=cards.filter(c=>c.onde==='Em casa');
+  const emTransito=comprados.filter(c=>c.onde!=='Em casa');
+
+  const totalInvestido=comprados.reduce((s,c)=>s+total(c),0);
+  const totalFalta=comprados.reduce((s,c)=>s+falta(c),0);
+  const totalPago=Math.max(0,totalInvestido-totalFalta);
+  const totalWishlist=wishlist.reduce((s,c)=>s+total(c),0);
+
+  const gruposStats=Object.keys(G).map(g=>{
+    const gc=comprados.filter(c=>c.grupo===g);
+    const val=gc.reduce((s,c)=>s+total(c),0);
+    const pct=totalInvestido>0?Math.round((val/totalInvestido)*100):0;
+    return {g,qtd:cards.filter(c=>c.grupo===g).length,val,pct,cor:TEMA[g][0]};
+  });
+
+  $('#bar').innerHTML='';
+  $('#view').innerHTML=`
+    <div class="stats-grid">
+      <div class="stat-card"><span>Total na coleção</span><strong>${R(totalInvestido)}</strong></div>
+      <div class="stat-card"><span>Já quitado</span><strong style="color:#16a34a">${R(totalPago)}</strong></div>
+      <div class="stat-card"><span>Falta pagar</span><strong style="color:#d97706">${R(totalFalta)}</strong></div>
+      <div class="stat-card"><span>Wishlist (${wishlist.length})</span><strong>${R(totalWishlist)}</strong></div>
+    </div>
+
+    <div class="panel">
+      <h3>📦 Status da coleção (${cards.length} itens cadastrados)</h3>
+      <div class="stats-grid" style="margin-bottom:0">
+        <div class="stat-card" style="box-shadow:none"><span>🏠 Em casa</span><strong>${emCasa.length}</strong></div>
+        <div class="stat-card" style="box-shadow:none"><span>✈️ A caminho / GOM</span><strong>${emTransito.length}</strong></div>
+        <div class="stat-card" style="box-shadow:none"><span>✨ Wishlist</span><strong>${wishlist.length}</strong></div>
+        <div class="stat-card" style="box-shadow:none"><span>📬 Envios nacionais</span><strong>${fretes.length}</strong></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>💜 Investimento por grupo</h3>
+      ${gruposStats.map(s=>`
+        <div class="prog-row">
+          <div class="prog-head">
+            <b>${e(s.g)} <span style="color:var(--soft);font-weight:600">(${s.qtd} itens)</span></b>
+            <span><b>${R(s.val)}</b> · ${s.pct}%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${s.pct}%;background:${s.cor}"></div></div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="panel">
+      <h3>💾 Backup & Restauração (.json)</h3>
+      <p style="color:var(--soft);font-size:13.5px;margin-bottom:12px">
+        Exporte sua coleção e seus fretes para guardar uma cópia de segurança ou transferir entre dispositivos.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="main" id="btnExport">⬇️ Exportar backup JSON</button>
+        <button type="button" id="btnImport">⬆️ Importar backup JSON</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+      </div>
+    </div>
+  `;
+}
+
+function render(){
+  const [cor,deco,frase]=TEMA[tab]||TEMA.ENHYPEN;
+  document.body.style.setProperty('--ac',cor);
+  document.body.style.setProperty('--ac-ink','#fff');
+
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark' ||
+    (!document.documentElement.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme:dark)').matches);
+
+  $('#hero').innerHTML=`
+    <div>
+      <div class="hero-deco" aria-hidden="true">${deco}</div>
+      <h1>${e(tab)}</h1>
+      <p>${e(frase)}</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="icon-btn" id="btnTheme" title="Alternar tema claro/escuro" aria-label="Alternar tema">
+        ${isDark?'☀️':'🌙'}
+      </button>
+    </div>
+  `;
+
+  if(G[tab])ultimo=tab;
+  const hoje=new Date().toLocaleDateString('sv');
+  const perto=cards.filter(c=>c.venc&&comprado(c)&&falta(c)>0)
+    .map(c=>({c,d:Math.round((new Date(c.venc)-new Date(hoje))/864e5)}))
+    .filter(x=>x.d<=7).sort((a,b)=>a.d-b.d);
+  $('#aviso').innerHTML=perto.length?`<button type="button" data-tab="Falta pagar" style="display:block;width:100%;text-align:left;margin-bottom:14px;background:#fef3c7;color:#78350f;border-color:#f59e0b">⏰ <b>${perto.length} ${perto.length===1?'pagamento pede':'pagamentos pedem'} atenção</b>${perto.slice(0,3).map(({c,d})=>`<br>${e(c.membro)} · ${e(c.nome||'item')}: ${R(falta(c))}, ${d<0?'atrasado':d===0?'vence hoje':d===1?'vence amanhã':'vence em '+d+' dias'}`).join('')}</button>`:'';
+  const pag=tab==='Falta pagar'||tab==='Pagos';
+
+  /* Tabs superiores */
+  $('#tabs').innerHTML=G[tab]
+    ? Object.keys(G).map(g=>`
+        <button type="button" class="grupo ${g===tab?'on':''}" style="--c:${TEMA[g][0]}" data-tab="${e(g)}">
+          <b>${e(g)}</b>
+          <span>${cards.filter(c=>c.grupo===g).length} itens</span>
+        </button>`).join('')
+    : pag
+      ? `<div style="display:flex;gap:8px;margin-bottom:14px">${['Falta pagar','Pagos'].map(t=>`<button type="button" class="seg ${t===tab?'on':''}" data-tab="${t}">${t}</button>`).join('')}</div>`
+      : '';
+
+  /* Dock inferior */
+  $('#dock').innerHTML=[
+    [ultimo,'💜','Coleção',!!G[tab]],
+    ['Prioridades','⭐','Prioridades',tab==='Prioridades'],
+    ['Falta pagar','💳','Pagamentos'+(perto.length?' ('+perto.length+')':''),pag],
+    ['Fretes','📦','Fretes',tab==='Fretes'],
+    ['Resumo','📊','Resumo',tab==='Resumo']
+  ].map(([t,i,n,on])=>`<button type="button" class="${on?'on':''}" data-tab="${t}"><i aria-hidden="true">${i}</i>${n}</button>`).join('');
+
+  const bar=$('#bar'),v=$('#view');
+
+  if(tab==='Resumo'){
+    renderResumo();
+    return;
+  }
+
+  if(tab==='Fretes'){
+    bar.innerHTML=`<div class="toolbar"><div class="tool-top"><button type="button" class="main" data-frete="">+ Novo frete nacional</button><span style="color:var(--soft);font-size:13.5px">Divida o valor do frete entre todos os itens do mesmo pacote.</span></div></div>`;
+    v.innerHTML=fretes.length
+      ? fretes.map(f=>{
+          const linked=cards.filter(c=>c.frete===f.id);
+          const n=linked.length;
+          const unit=n?f.valor/n:0;
+          return `<button type="button" class="frete-card" data-frete="${e(f.id)}">
+            <div>
+              <b style="font-size:16px">${e(f.nome||'Frete sem nome')}</b>
+              <div style="color:var(--soft);font-size:13px;margin-top:2px">
+                ${R(f.valor)} ÷ ${n} ${n===1?'item':'itens'} ${n>0?`(${R(unit)} cada)`:''}
+              </div>
+            </div>
+            <span class="tag ${f.pago?'ok':'due'}">${f.pago?'✅ Pago':'⏳ Falta pagar'}</span>
+          </button>`;
+        }).join('')
+      : `<div class="empty-state">
+          <i>📦</i>
+          <h3>Nenhum frete nacional cadastrado</h3>
+          <p>Crie um envio nacional e marque os photocards ou álbuns que vieram juntos para dividir o frete automaticamente.</p>
+          <button type="button" class="main" data-frete="">Criar primeiro frete</button>
+        </div>`;
+    return;
+  }
+
+  /* Abas de cards (Grupos, Prioridades, Falta pagar, Pagos) */
+  const due=tab==='Falta pagar',done=tab==='Pagos',pri=tab==='Prioridades';
+  const geral=pri||due||done;
+  const list=getFilteredCards();
+
+  const somaTotal=list.reduce((s,c)=>s+total(c),0);
+  const somaFalta=list.reduce((s,c)=>s+falta(c),0);
+
+  bar.innerHTML=`${geral?'':faixaMembros()}
+    <div class="toolbar">
+      <div class="tool-top">
+        <button type="button" class="main" data-card="">+ Adicionar item</button>
+        <div class="search-wrap">
+          <i>🔍</i>
+          <input type="search" id="busca" value="${e(busca)}" placeholder="Buscar era, POB, GOM, membro, rastreio...">
+        </div>
+      </div>
+
+      <details class="mais" ${filtrosAbertos?'open':''}>
+      <summary>Filtros e visualização${tipoF||statusF||ordem!=='padrao'?' (ativos)':''}</summary>
+        <div class="view-toggle" title="Modo de visualização">
+          <button type="button" class="${viewMode==='grid'?'on':''}" data-vmode="grid">Grade</button>
+          <button type="button" class="${viewMode==='binder4'?'on':''}" data-vmode="binder4">Binder 4</button>
+          <button type="button" class="${viewMode==='binder9'?'on':''}" data-vmode="binder9">Binder 9</button>
+        </div>
+      <div class="filters-row">
+        ${geral?'':`
+          <select id="mem" aria-label="Filtrar por membro">
+            <option value="">Todos os membros</option>
+            <option value="bias" ${mem==='bias'?'selected':''}>Só bias ♥</option>
+            ${opts(G[tab],mem)}
+          </select>
+        `}
+        <select id="tipoF" aria-label="Filtrar por tipo">
+          <option value="">Todos os tipos</option>
+          <option value="Photocard" ${tipoF==='Photocard'?'selected':''}>🃏 Photocards</option>
+          <option value="Álbum" ${tipoF==='Álbum'?'selected':''}>💿 Álbuns</option>
+        </select>
+        ${geral?'':`
+          <select id="statusF" aria-label="Filtrar por status">
+            <option value="">Todos os status</option>
+            <option value="wish" ${statusF==='wish'?'selected':''}>✨ Wishlist</option>
+            <option value="transit" ${statusF==='transit'?'selected':''}>✈️ Em trânsito / GOM</option>
+            <option value="home" ${statusF==='home'?'selected':''}>🏠 Em casa</option>
+            <option value="due" ${statusF==='due'?'selected':''}>💸 Falta pagar</option>
+            <option value="paid" ${statusF==='paid'?'selected':''}>✅ Quitados</option>
+          </select>
+        `}
+        <select id="ordem" aria-label="Ordenar por">
+          <option value="padrao" ${ordem==='padrao'?'selected':''}>Ordem: Bias ♥ primeiro</option>
+          <option value="pri" ${ordem==='pri'?'selected':''}>Ordem: Prioridade</option>
+          <option value="maior" ${ordem==='maior'?'selected':''}>Ordem: Maior valor</option>
+          <option value="menor" ${ordem==='menor'?'selected':''}>Ordem: Menor valor</option>
+          <option value="falta" ${ordem==='falta'?'selected':''}>Ordem: Maior pendência</option>
+          <option value="membro" ${ordem==='membro'?'selected':''}>Ordem: Membro (A–Z)</option>
+        </select>
+      </div>
+      </details>
+
+      <div class="summary-strip">
+        <span>Exibindo <strong>${list.length}</strong> ${list.length===1?'item':'itens'}</span>
+        <span>${due?`Total pendente: <strong>${R(somaFalta)}</strong>`:`Total filtrado: <strong>${R(somaTotal)}</strong>`}</span>
+      </div>
+    </div>
+  `;
+
+  if(!list.length){
+    const hasFilter=busca||mem||tipoF||statusF;
+    v.innerHTML=`
+      <div class="empty-state">
+        <i>${hasFilter?'🔎':due?'🎉':pri?'⭐':'📖'}</i>
+        <h3>${hasFilter?'Nenhum item encontrado com esses filtros':due?'Tudo quitado por aqui!':pri?'Nenhuma prioridade marcada':'Esta página do binder está vazia'}</h3>
+        <p>${hasFilter?'Tente limpar a busca ou mudar os filtros selecionados.':due?'Você não tem valores pendentes nesta lista.':pri?'Abra um item e defina uma prioridade (Alta, Média ou Baixa).':'Adicione seu primeiro photocard ou álbum para começar a preencher este espaço.'}</p>
+        ${hasFilter
+          ? `<button type="button" class="ghost" id="btnClearFilters">Limpar filtros</button>`
+          : `<button type="button" class="main" data-card="">+ Adicionar primeiro item</button>`}
+      </div>
+    `;
+    return;
+  }
+
+  /* Renderização em Grade simples */
+  if(viewMode==='grid'){
+    v.innerHTML=`<div class="grid">${list.map(renderCardHTML).join('')}</div>`;
+    return;
+  }
+
+  /* Renderização em Página de Binder (4 ou 9 bolsinhos) */
+  const perPage=viewMode==='binder4'?4:9;
+  const totalPages=Math.max(1,Math.ceil(list.length/perPage));
+  if(binderPage>=totalPages)binderPage=totalPages-1;
+  if(binderPage<0)binderPage=0;
+
+  const slice=list.slice(binderPage*perPage,(binderPage+1)*perPage);
+  const emptySlots=Math.max(0,perPage-slice.length);
+
+  v.innerHTML=`
+    <div class="binder-shell">
+      <div class="binder-rings" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="${viewMode==='binder4'?'binder-grid-4':'binder-grid-9'}">
+        ${slice.map(renderCardHTML).join('')}
+        ${Array.from({length:emptySlots}).map(()=>`
+          <button type="button" class="pocket-empty" data-card="">
+            <span style="font-size:22px">+</span>
+            <span>Bolsinho livre</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="binder-nav">
+        <button type="button" class="sm" id="prevPage" ${binderPage===0?'disabled':''}>◀ Anterior</button>
+        <span>Página <strong>${binderPage+1}</strong> de <strong>${totalPages}</strong> (${perPage} bolsinhos)</span>
+        <button type="button" class="sm" id="nextPage" ${binderPage>=totalPages-1?'disabled':''}>Próxima ▶</button>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   MODAIS DE EDIÇÃO (ITEM E FRETE)
+   ========================================================= */
+function openDialog(html,save,del){
+  const d=$('#dlg');
+  d.innerHTML=`
+    ${html}
+    <div class="dlg-actions">
+      <button type="button" class="main" id="ok">Salvar</button>
+      <button type="button" id="no">Cancelar</button>
+      ${del?'<button type="button" id="del" style="color:#dc2626">Excluir</button>':''}
+    </div>
+    <p id="err"></p>
+  `;
+  d.showModal();
+  $('#no').onclick=()=>d.close();
+  $('#ok').onclick=async()=>{
+    $('#ok').disabled=true;
+    try{
+      await save();
+      d.close();
+    }catch(x){
+      $('#err').textContent='Não consegui salvar. Verifique os dados e tente novamente.';
+      $('#ok').disabled=false;
+    }
+  };
+  if(del){
+    $('#del').onclick=async ev=>{
+      if(ev.target.textContent==='Excluir'){
+        ev.target.textContent='Confirmar exclusão';
+        return;
+      }
+      try{
+        await del();
+        d.close();
+      }catch(_){
+        $('#err').textContent='Não consegui excluir.';
+      }
+    };
+  }
+}
+
+async function shrinkBlob(file){
+  const b=await createImageBitmap(file);
+  const k=Math.min(1,700/Math.max(b.width,b.height));
+  const c=document.createElement('canvas');
+  c.width=Math.round(b.width*k);
+  c.height=Math.round(b.height*k);
+  c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+}
+
+function blobToDataURL(blob){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>res(r.result);
+    r.onerror=rej;
+    r.readAsDataURL(blob);
+  });
+}
+
+function field(id,label,val,extra=''){
+  return `<label>${label}<input id="${id}" value="${e(val)}" ${extra}></label>`;
+}
+function sel(id,label,inner){
+  return `<label>${label}<select id="${id}">${inner}</select></label>`;
+}
+
+function editCard(id){
+  const c=cards.find(x=>x.id===id)||{
+    grupo:G[tab]?tab:'ENHYPEN',
+    membro:G[tab]?(G[tab].includes(mem)?mem:G[tab][0]):'Jungwon',
+    pri:tab==='Prioridades'?1:0,
+    tipo:'Photocard',
+    loja:'GOM',
+    onde:ONDE[0]
+  };
+  const m='inputmode="decimal"';
+
+  openDialog(`
+    <div class="dlg-head">
+      <h2>${id?'Editar item':'Novo item no binder'}</h2>
+    </div>
+
+    <div class="form-sec">
+      <div class="form-sec-title">1. Foto & Identificação</div>
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">
+        <div class="photo-preview" id="prevBox">
+          ${c.foto?`<img src="${e(imgSrc(c.foto))}" alt="">`:'<span style="font-size:24px">🎴</span>'}
+        </div>
+        <label style="flex:1;margin:0">
+          Foto do photocard / álbum
+          <input type="file" id="file" accept="image/*">
+        </label>
+      </div>
+      <div class="two">
+        ${sel('grupo','Grupo',opts(Object.keys(G),c.grupo))}
+        ${sel('membro','Membro',opts([...new Set([...G[c.grupo],'Grupo / vários',c.membro].filter(Boolean))],c.membro))}
+      </div>
+      ${field('nome','Nome / Era / POB / Versão',c.nome,'placeholder="Ex.: Dark Blood POB Weverse"')}
+      <div class="two">
+        ${sel('tipo','Tipo',opts(['Photocard','Álbum'],c.tipo||'Photocard'))}
+        ${sel('pri','Prioridade',['Sem prioridade','Alta','Média','Baixa'].map((t,i)=>`<option value="${i}" ${i===(c.pri||0)?'selected':''}>${t}</option>`).join(''))}
+      </div>
+    </div>
+
+    <div class="form-sec">
+      <div class="form-sec-title">2. Compra & Valores</div>
+      <div class="two">
+        ${sel('loja','Onde comprei',opts(['GOM','CEG','Shopee','Outro'],c.loja||'GOM'))}
+        ${field('gom','Nome da GOM / CEG / Loja',c.gom,'placeholder="Ex.: @gomkpop"')}
+      </div>
+      <div class="two">
+        ${field('preco','Preço do item (R$)',c.preco,m)}
+        ${field('taxa','Taxa / EMS (R$)',c.taxa,m)}
+      </div>
+      <div class="two">
+        ${field('inter','Frete internacional (R$)',c.inter,m)}
+        ${sel('frete','Frete nacional','<option value="">Ainda sem frete</option>'+fretes.map(f=>`<option value="${e(f.id)}" ${f.id===c.frete?'selected':''}>${e(f.nome)} (${R(f.valor)})</option>`).join(''))}
+      </div>
+    </div>
+
+    <div class="form-sec">
+      <div class="form-sec-title">3. Pagamentos concluídos</div>
+      <div class="checks-row">
+        ${[['pp','Preço'],['pt','Taxa'],['pi','Frete internacional']].map(([k,t])=>`
+          <label class="check-pill"><input type="checkbox" id="${k}" ${c[k]?'checked':''}> ${t}</label>
+        `).join('')}
+      </div>
+      <label style="margin-top:10px">Data limite de pagamento (opcional)<input type="date" id="venc" value="${e(c.venc||'')}"></label>
+      <p style="font-size:12px;color:var(--soft);margin-top:8px">O frete nacional é marcado como pago na aba <b>Fretes</b>.</p>
+    </div>
+
+    <div class="form-sec">
+      <div class="form-sec-title">4. Entrega, Rastreio & Notas</div>
+      ${sel('onde','Onde está agora',opts(ONDE,c.onde||ONDE[0]))}
+      ${field('rastreio','Código de rastreio (opcional)',c.rastreio,'placeholder="Ex.: NL123456789BR"')}
+      <label>Observações (avarias, sleeve, detalhes)
+        <textarea id="obs" rows="2" placeholder="Ex.: Vem com sleeve holográfico, sem avarias">${e(c.obs||'')}</textarea>
+      </label>
+    </div>
+  `,
+  async()=>{
+    const o={};
+    ['grupo','membro','nome','tipo','loja','gom','preco','taxa','inter','frete','onde','rastreio','obs','venc'].forEach(k=>o[k]=$('#'+k).value.trim());
+    ['pp','pt','pi'].forEach(k=>o[k]=$('#'+k).checked);
+    o.pri=+$('#pri').value;
+    o.foto=c.foto||'';
+
+    const f=$('#file').files[0];
+    if(f){
+      const shrunk=await shrinkBlob(f);
+      if(assets && !offlineMode){
+        o.foto=(await assets.upload(shrunk)).id;
+      }else{
+        o.foto=await blobToDataURL(shrunk);
+      }
+    }
+    await saveCardDoc(id||newId(),o);
+  },
+  id&&(()=>deleteCardDoc(id)));
+
+  $('#grupo').onchange=ev=>{
+    $('#membro').innerHTML=opts([...G[ev.target.value],'Grupo / vários'],'');
+  };
+  $('#file').onchange=ev=>{
+    const f=ev.target.files[0];
+    if(f){
+      const url=URL.createObjectURL(f);
+      $('#prevBox').innerHTML=`<img src="${url}" alt="">`;
+    }
+  };
+}
+
+function editFrete(id){
+  const f=fretes.find(x=>x.id===id)||{};
+  const fid=id||newId();
+
+  openDialog(`
+    <div class="dlg-head">
+      <h2>${id?'Editar frete nacional':'Novo frete nacional'}</h2>
+    </div>
+    <div class="form-sec">
+      ${field('fn','Identificação do envio',f.nome,'placeholder="Ex.: Envio GOM Ana - Março"')}
+      ${field('fv','Valor total do frete (R$)',f.valor,'inputmode="decimal"')}
+      <label class="check-pill" style="margin-top:8px">
+        <input type="checkbox" id="fp" ${f.pago?'checked':''}> Já paguei este frete
+      </label>
+    </div>
+    <div class="form-sec">
+      <div class="form-sec-title">Itens que vieram neste pacote (${cards.length})</div>
+      <div style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px">
+        ${cards.length?cards.map(c=>`
+          <label class="check-pill" style="justify-content:space-between">
+            <span><input class="it" type="checkbox" value="${e(c.id)}" ${id&&c.frete===id?'checked':''}> <b>${e(c.grupo)}</b> · ${e(c.membro)} (${e(c.nome||'sem nome')})</span>
+          </label>
+        `).join(''):'<span style="color:var(--soft);font-size:13px">Cadastre itens primeiro para vinculá-los a um frete.</span>'}
+      </div>
+    </div>
+  `,
+  async()=>{
+    await saveFreteDoc(fid,{
+      nome:$('#fn').value.trim()||'Frete nacional',
+      valor:num($('#fv').value),
+      pago:$('#fp').checked
+    });
+    for(const b of document.querySelectorAll('#dlg .it')){
+      const c=cards.find(x=>x.id===b.value);
+      if(c && b.checked!==(c.frete===fid)){
+        await updateCardDoc(c.id,{frete:b.checked?fid:''});
+      }
+    }
+  },
+  id&&(()=>deleteFreteDoc(id)));
+}
+
+/* =========================================================
+   EVENTOS DE INTERFACE E BACKUP JSON
+   ========================================================= */
+document.addEventListener('click',async ev=>{
+  if(ev.target.closest('#btnTheme')){toggleTheme();return;}
+
+  if(ev.target.closest('#btnClearFilters')){
+    busca='';mem='';tipoF='';statusF='';binderPage=0;render();return;
+  }
+
+  const mb=ev.target.closest('[data-m]');
+  if(mb){
+    const x=mb.parentElement.closest('.membros')?.scrollLeft??0;
+    mem=mem===mb.dataset.m?'':mb.dataset.m;statusF='';busca='';binderPage=0;render();
+    const faixa=$('.membros');if(faixa)faixa.scrollLeft=x;
+    return;
+  }
+  if(ev.target.closest('#btnFoto')){$('#fotoMembro').click();return;}
+
+  const vm=ev.target.closest('[data-vmode]');
+  if(vm){viewMode=vm.dataset.vmode;binderPage=0;render();return;}
+
+  if(ev.target.closest('#prevPage')){binderPage=Math.max(0,binderPage-1);render();return;}
+  if(ev.target.closest('#nextPage')){binderPage++;render();return;}
+
+  /* Ação rápida: Quitar parcelas do item */
+  const qPay=ev.target.closest('[data-quick-pay]');
+  if(qPay){
+    ev.stopPropagation();
+    const c=cards.find(x=>x.id===qPay.dataset.quickPay);
+    if(c){
+      await updateCardDoc(c.id,{pp:true,pt:true,pi:true});
+      const f=fretes.find(x=>x.id===c.frete);
+      if(f && !f.pago)await saveFreteDoc(f.id,{...f,pago:true});
+    }
+    return;
+  }
+
+  /* Ação rápida: Avançar etapa de entrega */
+  const qStep=ev.target.closest('[data-quick-step]');
+  if(qStep){
+    ev.stopPropagation();
+    const c=cards.find(x=>x.id===qStep.dataset.quickStep);
+    if(c){
+      const idx=ONDE.indexOf(c.onde);
+      if(idx>=0 && idx<ONDE.length-1){
+        await updateCardDoc(c.id,{onde:ONDE[idx+1]});
+      }
+    }
+    return;
+  }
+
+  /* Exportar JSON */
+  if(ev.target.closest('#btnExport')){
+    const payload=JSON.stringify({version:1,exportedAt:new Date().toISOString(),cards,fretes},null,2);
+    const blob=new Blob([payload],{type:'application/json'});
+    const filename=`meu-binder-photocards-${new Date().toISOString().slice(0,10)}.json`;
+    if(downloads){try{await downloads.save({filename,data:blob});}catch(_){}return;}
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=`meu-binder-photocards-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    return;
+  }
+
+  /* Importar JSON */
+  if(ev.target.closest('#btnImport')){
+    $('#importFile')?.click();
+    return;
+  }
+
+  const b=ev.target.closest('[data-tab],[data-card],[data-frete]');
+  if(!b)return;
+  if('tab' in b.dataset){
+    tab=b.dataset.tab;
+    mem='';tipoF='';statusF='';binderPage=0;
+    render();
+  }else if('card' in b.dataset){
+    editCard(b.dataset.card);
+  }else if('frete' in b.dataset){
+    editFrete(b.dataset.frete);
+  }
+});
+
+document.addEventListener('input',ev=>{
+  if(ev.target.id==='busca'){
+    busca=ev.target.value;
+    binderPage=0;
+    const pos=ev.target.selectionStart;
+    render();
+    const inp=$('#busca');
+    if(inp){inp.focus();inp.setSelectionRange(pos,pos);}
+  }
+});
+
+document.addEventListener('change',async ev=>{
+  if(ev.target.id==='mem'){mem=ev.target.value;binderPage=0;render();}
+  if(ev.target.id==='tipoF'){tipoF=ev.target.value;binderPage=0;render();}
+  if(ev.target.id==='statusF'){statusF=ev.target.value;binderPage=0;render();}
+  if(ev.target.id==='ordem'){ordem=ev.target.value;binderPage=0;render();}
+
+  if(ev.target.id==='fotoMembro'){
+    const file=ev.target.files[0];
+    if(!file)return;
+    const id=mid(tab,mem);
+    try{
+      const blob=await shrinkBlob(file);
+      if(db&&!offlineMode){
+        const foto=(await assets.upload(blob)).id;
+        await db.doc('membros/'+id).set({foto});
+        fotos[id]=foto;
+      }else{
+        fotos[id]=await blobToDataURL(blob);
+        localStorage.setItem('binder_membros_v1',JSON.stringify(fotos));
+      }
+      render();
+    }catch(_){showBanner('Não consegui salvar a foto. Tente outra imagem.');}
+  }
+
+  if(ev.target.id==='importFile'){
+    const file=ev.target.files[0];
+    if(!file)return;
+    try{
+      const data=JSON.parse(await file.text());
+      if(Array.isArray(data.cards) && Array.isArray(data.fretes)){
+        if(db && !offlineMode){
+          for(const f of data.fretes)await db.doc('fretes/'+(f.id||newId())).set({...f});
+          for(const c of data.cards)await db.doc('cards/'+(c.id||newId())).set({...c});
+        }else{
+          cards=data.cards;
+          fretes=data.fretes;
+          localStore.save();
+        }
+        showBanner('✅ Backup importado com sucesso!');
+      }else{
+        showBanner('⚠️ Arquivo JSON inválido.');
+      }
+    }catch(_){
+      showBanner('⚠️ Não foi possível ler o arquivo selecionado.');
+    }
+  }
+});
+
+/* =========================================================
+   INICIALIZAÇÃO DO APP
+   ========================================================= */
+(async()=>{
+  showBanner('Carregando sua coleção…');
+  try{
+    db=window.claude && await claude.use('db');
+  }catch(_){db=null;}
+
+  if(!db){
+    offlineMode=true;
+    localStore.load();
+    showBanner('Modo navegador ativo — seus dados estão salvos localmente neste dispositivo.');
+    render();
+    return;
+  }
+
+  try{assets=await claude.use('assets');}catch(_){assets=null;}
+  const watch=(name,set)=>db.collection(name).onSnapshot(
+    s=>{
+      set(s.docs.map(d=>({...d.data(),id:d.id})));
+      showBanner('');
+      render();
+    },
+    ()=>{
+      showBanner('Não consegui carregar a coleção. Atualize a página.');
+    }
+  );
+  try{downloads=await claude.use('downloads');}catch(_){}
+  db.collection('membros').onSnapshot(s=>{fotos=Object.fromEntries(s.docs.map(d=>[d.id,d.data().foto]));render();},()=>{});
+  watch('cards',x=>cards=x);
+  watch('fretes',x=>fretes=x);
+})();
+</script>
+</body>
+</html>
